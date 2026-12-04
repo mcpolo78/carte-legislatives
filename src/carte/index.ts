@@ -19,7 +19,7 @@ const ZONES: Array<{ id: string; nom: string; prefixes: string[] }> = [
   { id: 'ZP', nom: 'Polynésie française', prefixes: ['ZP'] },
   { id: 'autres', nom: 'Autres territoires', prefixes: ['ZS', 'ZW', 'ZX'] },
 ];
-const METROPOLE: Emprise = [-5.3, 41.3, 9.6, 51.15];
+const METROPOLE: Emprise = [-5.3, 41.0, 9.7, 51.15];
 
 const echapper = (s: string): string =>
   s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
