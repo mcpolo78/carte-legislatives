@@ -1,5 +1,7 @@
 # Carte des législatives 2024
 
+**Démo en ligne : https://carte-legislatives.vercel.app**
+
 Démo de data journalisme : un widget en JavaScript intégrable dans un article, qui montre qui a été élu·e dans chacune des 577 circonscriptions aux élections législatives de juin et juillet 2024.
 
 - **Carte** MapLibre, sans fond de plan : seuls les contours des circonscriptions sont dessinés, colorés selon le bloc de l'élu·e.
