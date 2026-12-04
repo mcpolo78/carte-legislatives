@@ -115,3 +115,23 @@ $accent: #0b5c99;
   .cl-titre { font-size: 17px; }
   .cl-bascule { width: 100%; button { flex: 1; } }
 }
+
+// Infobulle au survol (popup MapLibre, ajoutée dans le conteneur de la carte).
+.cl-bulle {
+  .maplibregl-popup-content {
+    padding: 10px 12px; border-radius: 8px; box-shadow: 0 6px 20px rgb(0 0 0 / .18);
+    font: 13px/1.4 Inter, system-ui, sans-serif; color: $encre;
+  }
+  .maplibregl-popup-tip { display: none; }
+  p { margin: 0; }
+}
+.cl-bulle-dep { font-size: 12px; color: $gris; text-transform: uppercase; letter-spacing: .4px; }
+.cl-bulle-circo { font-weight: 700; margin-bottom: 4px !important; }
+.cl-bulle-elu span:last-child { color: $gris; white-space: nowrap; }
+
+// Plein écran : le widget entier occupe l'écran, la carte prend la hauteur disponible.
+.cl:fullscreen {
+  border-radius: 0; border: 0; overflow: auto;
+  .cl-carte { height: calc(100vh - 230px); min-height: 360px; }
+  .cl-defile { max-height: calc(100vh - 260px); }
+}

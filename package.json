@@ -7,11 +7,12 @@
   "browserslist": "> 0.5%, last 2 versions, not dead",
   "scripts": {
     "data": "python3 pipeline/build_data.py && npm run contours",
-    "contours": "mapshaper data/raw/contours.geojson -filter-fields codeCirconscription -rename-fields code=codeCirconscription -simplify 20% keep-shapes -o precision=0.0001 format=geojson public/data/contours.geojson",
+    "contours": "mapshaper data/raw/contours.geojson -filter-fields codeCirconscription -rename-fields code=codeCirconscription -simplify 20% keep-shapes -o precision=0.0001 format=geojson public/data/contours.geojson && npm run departements",
     "dev": "parcel src/index.html",
     "build": "rm -rf dist .parcel-cache && parcel build src/index.html --dist-dir dist --public-url ./",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "departements": "mapshaper public/data/contours.geojson -each \"dep=code.slice(0,2)\" -dissolve dep -innerlines -o precision=0.0001 format=geojson public/data/departements.geojson"
   },
   "dependencies": {
     "maplibre-gl": "^6.20.0"

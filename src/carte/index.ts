@@ -1,6 +1,7 @@
 import './carte.scss';
 import resultatsUrl from 'url:../../public/data/resultats.json';
 import contoursUrl from 'url:../../public/data/contours.geojson';
+import departementsUrl from 'url:../../public/data/departements.geojson';
 import {
   BLOCS, enListe, formatNombre, formatPct, libelle, normaliser,
   type Bloc, type Circonscription, type Resultats,
@@ -97,9 +98,10 @@ class CarteLegislatives {
   }
 
   private async charger(): Promise<void> {
-    const [res, geo] = await Promise.all([
+    const [res, geo, departements] = await Promise.all([
       fetch(resultatsUrl).then((r) => r.json() as Promise<Resultats>),
       fetch(contoursUrl).then((r) => r.json() as Promise<Collection>),
+      fetch(departementsUrl).then((r) => r.json() as Promise<unknown>),
     ]);
     this.liste = enListe(res);
     this.parCode = new Map(this.liste.map((c) => [c.code, c]));
@@ -111,7 +113,15 @@ class CarteLegislatives {
     const { creerCarte } = await import('./carte');
     const conteneur = this.$('.cl-carte');
     conteneur.textContent = '';
-    this.carte = creerCarte(conteneur, geo, METROPOLE, (code) => this.selectionner(code));
+    this.carte = creerCarte({
+      conteneur,
+      pleinEcran: this.racine,
+      contours: geo,
+      departements,
+      depart: METROPOLE,
+      infobulle: (code) => this.infobulle(code),
+      auClic: (code) => this.selectionner(code),
+    });
   }
 
   private brancher(): void {
@@ -158,6 +168,16 @@ class CarteLegislatives {
     const prefixes = ZONES.find((z) => z.id === zone)?.prefixes ?? [];
     const entites = this.contours.features.filter((f) => prefixes.some((p) => f.properties.code.startsWith(p)));
     if (entites.length) this.carte.cadrer(emprise(entites));
+  }
+
+  /** Contenu de l'infobulle au survol : département, circonscription et élu·e. */
+  private infobulle(code: string): string {
+    const c = this.parCode.get(code);
+    if (!c) return '';
+    const elu = c.elu;
+    return `<p class="cl-bulle-dep">${echapper(c.dep)}</p>
+      <p class="cl-bulle-circo">${echapper(c.circo.toLowerCase().includes('circonscription') ? c.circo : 'Circonscription unique')}</p>
+      ${elu ? `<p class="cl-bulle-elu"><span class="cl-pastille" style="background:${BLOCS[elu.bloc].couleur}"></span>${echapper(elu.nom)} <span>${echapper(elu.nuance)} · ${formatPct(elu.pct)}</span></p>` : ''}`;
   }
 
   private selectionner(code: string, zoomer = false): void {
