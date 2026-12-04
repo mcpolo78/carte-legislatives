@@ -1,0 +1,42 @@
+name: Données
+
+# Télécharge les résultats officiels sur data.gouv.fr, les prépare
+# et versionne les fichiers de la carte s'ils ont changé.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['pipeline/**', '.github/workflows/donnees.yml']
+
+permissions:
+  contents: write
+
+concurrency: donnees
+
+jobs:
+  donnees:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: pipeline/requirements.txt
+      - run: pip install -r pipeline/requirements.txt
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run data
+      - name: Versionner les fichiers produits
+        run: |
+          git add public/data
+          if git diff --cached --quiet; then
+            echo "Aucun changement dans les données."; exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Données : mise à jour depuis data.gouv.fr"
+          git push

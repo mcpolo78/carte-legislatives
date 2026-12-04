@@ -1,0 +1,117 @@
+// Styles du widget, tous préfixés .cl pour ne pas déborder sur la page hôte.
+$encre: #1a1d21;
+$gris: #5c636b;
+$filet: #d5d9de;
+$fond: #f3f5f7;
+$accent: #0b5c99;
+
+.cl {
+  font-family: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color: $encre;
+  font-size: 15px;
+  line-height: 1.5;
+  border: 1px solid $filet;
+  border-radius: 12px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  background: #fff;
+
+  *, *::before, *::after { box-sizing: border-box; }
+  button, input, select { font: inherit; color: inherit; }
+  :focus-visible { outline: 3px solid $accent; outline-offset: 2px; }
+  [hidden] { display: none !important; }
+}
+
+.cl-barre {
+  display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+}
+.cl-titre { margin: 0; font-size: 18px; line-height: 1.3; }
+
+.cl-bascule {
+  display: inline-flex; border: 1px solid #b9bfc6; border-radius: 8px; overflow: hidden;
+  button {
+    min-height: 44px; padding: 0 18px; border: 0; background: #fff; font-weight: 600; cursor: pointer;
+    &[aria-pressed='true'] { background: $encre; color: #fff; }
+  }
+}
+
+.cl-recherche {
+  display: flex; flex-direction: column; gap: 6px;
+  label { font-weight: 600; font-size: 14px; }
+}
+.cl-champ {
+  display: flex; gap: 8px; max-width: 460px;
+  input { flex: 1; min-width: 0; height: 44px; padding: 0 12px; border: 1px solid #b9bfc6; border-radius: 8px; }
+  button { height: 44px; padding: 0 16px; border: 0; border-radius: 8px; background: $accent; color: #fff; font-weight: 600; cursor: pointer; }
+}
+.cl-propositions {
+  list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px;
+  button { min-height: 40px; padding: 0 12px; border: 1px solid #b9bfc6; border-radius: 20px; background: #fff; cursor: pointer; }
+}
+.cl-message { margin: 0; font-size: 14px; color: $gris; min-height: 1.5em; }
+
+.cl-corps { display: flex; flex-wrap: wrap; gap: 20px; }
+.cl-colonne-carte { flex: 999 1 460px; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.cl-carte {
+  height: clamp(340px, 60vw, 560px); border-radius: 10px; overflow: hidden; background: #eef1f4; position: relative;
+}
+.cl-chargement { margin: 0; position: absolute; inset: 0; display: grid; place-items: center; color: $gris; }
+.cl-zone {
+  font-size: 14px; display: flex; gap: 8px; align-items: center;
+  select { min-height: 40px; border: 1px solid #b9bfc6; border-radius: 8px; padding: 0 8px; background: #fff; }
+}
+
+.cl-fiche {
+  flex: 1 1 260px; background: $fond; border-radius: 10px; padding: 16px; align-self: flex-start;
+  h3 { margin: 0 0 12px; font-family: 'Source Serif 4', Georgia, serif; font-size: 21px; line-height: 1.25; }
+}
+.cl-fiche-vide { margin: 0; color: $gris; }
+.cl-fiche-sur { margin: 0 0 4px; font-size: 13px; color: $gris; }
+.cl-candidats {
+  list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px;
+  li { display: grid; grid-template-columns: 1fr auto auto; gap: 2px 10px; font-size: 14px; }
+  .elu .cl-nom { font-weight: 600; }
+  strong { font-size: 12px; text-transform: uppercase; letter-spacing: .5px; color: $accent; }
+}
+.cl-nuance { color: $gris; font-size: 13px; }
+.cl-pct { font-variant-numeric: tabular-nums; font-weight: 600; }
+.cl-barre-pct {
+  grid-column: 1 / -1; height: 6px; background: #dde1e5; border-radius: 3px; overflow: hidden;
+  span { display: block; height: 100%; }
+}
+.cl-participation { margin: 12px 0 0; font-size: 13px; color: $gris; }
+
+.cl-legende {
+  list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 14px;
+  li { display: flex; gap: 8px; align-items: center; }
+  strong { font-variant-numeric: tabular-nums; }
+}
+.cl-pastille { display: inline-block; flex: none; width: 14px; height: 14px; border-radius: 3px; margin-right: 6px; vertical-align: -2px; }
+
+.cl-filtre {
+  display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 14px; max-width: 360px;
+  input { height: 44px; padding: 0 12px; border: 1px solid #b9bfc6; border-radius: 8px; font-weight: 400; }
+}
+.cl-defile { overflow: auto; max-height: 560px; border: 1px solid $filet; border-radius: 8px; }
+.cl table {
+  border-collapse: collapse; width: 100%; font-size: 14px;
+  caption { text-align: left; padding: 10px 12px; color: $gris; font-size: 13px; }
+  th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid #e3e5e8; white-space: nowrap; }
+  thead th { position: sticky; top: 0; background: #fff; z-index: 1; }
+  thead button { border: 0; background: none; font-weight: 700; cursor: pointer; padding: 4px 0; }
+  th[aria-sort='ascending'] button::after { content: ' ▲'; }
+  th[aria-sort='descending'] button::after { content: ' ▼'; }
+  tbody th { font-weight: 400; }
+  tbody th button { border: 0; background: none; color: $accent; text-decoration: underline; cursor: pointer; padding: 4px 0; text-align: left; }
+  tr.selection { background: #fff6dc; }
+}
+
+.cl-source { margin: 0; font-size: 12px; color: $gris; }
+
+@media (max-width: 520px) {
+  .cl { padding: 14px; }
+  .cl-titre { font-size: 17px; }
+  .cl-bascule { width: 100%; button { flex: 1; } }
+}

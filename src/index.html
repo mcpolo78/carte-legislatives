@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Législatives 2024 : les résultats, circonscription par circonscription · Le Fil (démo)</title>
+  <meta name="description" content="Démo de data journalisme : carte interactive et tableau accessible des résultats officiels des élections législatives 2024.">
+  <meta name="robots" content="noindex">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./article.scss">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231a1d21'/%3E%3Ctext x='16' y='23' font-size='18' text-anchor='middle' fill='white' font-family='Georgia'%3EF%3C/text%3E%3C/svg%3E">
+  <script type="module" src="./carte/index.ts"></script>
+</head>
+<body>
+  <a class="evitement" href="#contenu">Aller au contenu</a>
+  <header class="entete">
+    <div class="entete-int">
+      <a class="logo" href="#">Le Fil</a>
+      <span class="demo">Site fictif, démo de portfolio</span>
+    </div>
+  </header>
+
+  <main id="contenu" class="article">
+    <p class="rubrique">Politique · Données</p>
+    <h1>Législatives 2024 : les résultats, circonscription par circonscription</h1>
+    <p class="chapo">Qui a été élu·e chez vous, dès le premier tour ou au second, et avec quel score ? Cherchez votre commune sur la carte, ou parcourez le tableau des 577 circonscriptions.</p>
+    <p class="signature">Données : résultats définitifs du ministère de l'Intérieur, publiés sur data.gouv.fr.</p>
+
+    <p>Le second tour des élections législatives anticipées s'est tenu le 7 juillet 2024. Dans la plupart des circonscriptions, aucun·e candidat·e n'avait obtenu la majorité absolue au premier tour, le 30 juin.</p>
+    <p>La carte ci-dessous colore chaque circonscription selon le bloc politique de la personne élue. Pour lisibilité, les nuances officielles du ministère sont regroupées en cinq blocs ; la nuance exacte figure dans la fiche de chaque circonscription et dans le tableau.</p>
+
+    <figure class="widget">
+      <div data-carte-legislatives></div>
+    </figure>
+
+    <h2>Comment lire cette carte</h2>
+    <p>Une circonscription peut être vaste et peu peuplée, une autre minuscule et très dense : la surface colorée ne reflète donc pas le nombre d'électeurs. Le nombre de sièges par bloc est indiqué dans la légende.</p>
+    <p>La recherche par commune utilise l'API Géo de l'État et le centre de la commune. Les grandes villes, comme Paris, Lyon ou Marseille, sont partagées entre plusieurs circonscriptions : vérifiez la vôtre sur la carte en zoomant.</p>
+
+    <h2>Méthode</h2>
+    <p>Un script Python télécharge les fichiers officiels, retient pour chaque circonscription le tour où l'élu·e a été désigné·e et produit un fichier compact pour la carte. Les contours sont simplifiés pour rester légers. Le code est publié sur GitHub.</p>
+  </main>
+
+  <footer class="pied">
+    <p>Démo réalisée par Marc pour son portfolio de développeur. « Le Fil » est un journal fictif.</p>
+  </footer>
+</body>
+</html>

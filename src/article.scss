@@ -1,0 +1,45 @@
+// Mise en page de l'article hôte (le faux journal). Le widget a ses propres styles.
+$encre: #1a1d21;
+$gris: #5c636b;
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: #fff; color: $encre;
+  font-family: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif; font-size: 17px; line-height: 1.65;
+}
+a { color: #0b5c99; }
+
+.evitement {
+  position: absolute; left: -9999px;
+  &:focus { left: 16px; top: 16px; background: #fff; padding: 8px 12px; z-index: 10; }
+}
+
+.entete { border-bottom: 3px solid $encre; }
+.entete-int {
+  max-width: 1100px; margin: 0 auto; padding: 12px 16px;
+  display: flex; flex-wrap: wrap; gap: 4px 20px; align-items: baseline; justify-content: space-between;
+}
+.logo { font-family: 'Source Serif 4', Georgia, serif; font-weight: 700; font-size: 28px; color: $encre; text-decoration: none; }
+.demo { font-size: 13px; color: $gris; }
+
+.article {
+  max-width: 720px; margin: 0 auto; padding: 36px 16px 64px;
+  > p { margin: 0 0 18px; }
+  h1 { font-family: 'Source Serif 4', Georgia, serif; font-size: clamp(30px, 5vw, 46px); line-height: 1.1; margin: 0 0 16px; }
+  h2 { font-family: 'Source Serif 4', Georgia, serif; font-size: 26px; line-height: 1.2; margin: 40px 0 12px; }
+}
+.rubrique { font-size: 13px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: #0b5c99; margin-bottom: 10px !important; }
+.chapo { font-size: 20px; color: #3d434a; }
+.signature { font-size: 14px; color: $gris; border-bottom: 1px solid #e3e5e8; padding-bottom: 18px; }
+
+// Le widget déborde de la colonne de texte sur grand écran, comme dans les rédactions.
+.widget {
+  margin: 32px 0;
+  @media (min-width: 1000px) { margin-left: -150px; margin-right: -150px; }
+}
+
+.pied {
+  border-top: 1px solid #e3e5e8; padding: 20px 16px; text-align: center; font-size: 14px; color: $gris;
+  p { margin: 0; }
+}

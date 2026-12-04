@@ -1,0 +1,27 @@
+{
+  "name": "carte-legislatives",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Carte des résultats des législatives 2024, widget intégrable dans un article (démo data journalisme)",
+  "source": "src/index.html",
+  "browserslist": "> 0.5%, last 2 versions, not dead",
+  "scripts": {
+    "data": "python3 pipeline/build_data.py && npm run contours",
+    "contours": "mapshaper data/raw/contours.geojson -filter-fields codeCirconscription -rename-fields code=codeCirconscription -simplify 20% keep-shapes -o precision=0.0001 format=geojson public/data/contours.geojson",
+    "dev": "parcel src/index.html",
+    "build": "rm -rf dist .parcel-cache && parcel build src/index.html --dist-dir dist --public-url ./",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "maplibre-gl": "^6.20.0"
+  },
+  "devDependencies": {
+    "@parcel/transformer-sass": "^2.16.4",
+    "mapshaper": "^0.8.18",
+    "parcel": "^2.16.4",
+    "sass": "^1.108.2",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  }
+}
