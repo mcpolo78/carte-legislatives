@@ -7,7 +7,8 @@ import {
   type Bloc, type Circonscription, type Resultats,
 } from './donnees';
 import { emprise, trouver, type Collection, type Emprise } from './geo';
-import type { CarteInteractive } from './carte';
+import type { CarteInteractive, Theme } from './carte';
+import { hemicycle } from './hemicycle';
 
 const ZONES: Array<{ id: string; nom: string; prefixes: string[] }> = [
   { id: 'metro', nom: 'France métropolitaine', prefixes: [] },
@@ -36,6 +37,7 @@ class CarteLegislatives {
   private selection?: string;
   private tri: Tri = { colonne: 'code', sens: 1 };
   private filtre = '';
+  private focus: Bloc | '' = '';
   private $ = <T extends HTMLElement>(sel: string): T => this.racine.querySelector<T>(sel)!;
 
   constructor(racine: HTMLElement) {
@@ -63,6 +65,8 @@ class CarteLegislatives {
           <div class="cl-colonne-carte">
             <div class="cl-carte" role="img" aria-label="Carte de France des circonscriptions colorées selon le bloc de l'élu·e. Les mêmes données sont disponibles dans le tableau.">
               <p class="cl-chargement">Chargement de la carte…</p>
+              <div class="cl-carte-principale"></div>
+              <div class="cl-encart" aria-hidden="true"><span>Île-de-France</span><div class="cl-encart-carte"></div></div>
             </div>
             <label class="cl-zone">Territoire
               <select>${ZONES.map((z) => `<option value="${z.id}">${z.nom}</option>`).join('')}</select>
@@ -72,7 +76,16 @@ class CarteLegislatives {
             <p class="cl-fiche-vide">Cliquez sur une circonscription ou cherchez votre commune.</p>
           </aside>
         </div>
-        <ul class="cl-legende" aria-label="Légende"></ul>
+        <div class="cl-synthese">
+          <figure class="cl-hemicycle">
+            <svg viewBox="-1.03 -0.03 2.06 1.06" role="img" aria-labelledby="cl-hemi-titre"><title id="cl-hemi-titre">Hémicycle des 577 sièges</title></svg>
+            <figcaption>577 sièges · majorité absolue : <strong>289</strong></figcaption>
+          </figure>
+          <div class="cl-legende-bloc">
+            <ul class="cl-legende" aria-label="Légende : cliquez sur un bloc pour le mettre en valeur"></ul>
+            <p class="cl-legende-note"><span class="cl-degrade" aria-hidden="true"></span>Plus la couleur est pâle, plus la victoire a été serrée. Cliquez sur un bloc pour l'isoler sur la carte.</p>
+          </div>
+        </div>
       </div>
       <div class="cl-vue" data-vue="tableau" hidden>
         <label class="cl-filtre">Filtrer le tableau
@@ -105,23 +118,45 @@ class CarteLegislatives {
     ]);
     this.liste = enListe(res);
     this.parCode = new Map(this.liste.map((c) => [c.code, c]));
-    for (const f of geo.features) f.properties.bloc = this.parCode.get(f.properties.code)?.elu?.bloc ?? 'autres';
+    for (const f of geo.features) {
+      const c = this.parCode.get(f.properties.code);
+      f.properties.bloc = c?.elu?.bloc ?? 'autres';
+      // Écart en points entre l'élu·e et le ou la deuxième : sert à pâlir les victoires serrées.
+      const [premier, second] = (c?.candidats ?? []).map((x) => x.pct ?? 0).sort((a, b) => b - a);
+      f.properties.marge = premier === undefined ? 0 : premier - (second ?? 0);
+    }
     this.contours = geo;
     this.legende();
+    this.dessinerHemicycle();
     this.tableau();
 
     const { creerCarte } = await import('./carte');
-    const conteneur = this.$('.cl-carte');
-    conteneur.textContent = '';
+    const cadre = this.$('.cl-carte');
     this.carte = creerCarte({
-      conteneur,
+      conteneur: this.$('.cl-carte-principale'),
+      encart: this.$('.cl-encart-carte'),
       pleinEcran: this.racine,
+      theme: this.theme(),
       contours: geo,
       departements,
       depart: METROPOLE,
       infobulle: (code) => this.infobulle(code),
       auClic: (code) => this.selectionner(code),
+      auChargement: () => {
+        this.$('.cl-chargement').remove();
+        cadre.classList.add('cl-revele');
+      },
     });
+    // Le thème suit le réglage clair ou sombre du système, même s'il change pendant la lecture.
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => this.carte?.appliquerTheme(this.theme()));
+  }
+
+  /** Couleurs de la carte, lues dans les variables CSS du widget (voir carte.scss). */
+  private theme(): Theme {
+    const style = getComputedStyle(this.racine);
+    const v = (nom: string) => style.getPropertyValue(nom).trim();
+    const blocs = Object.fromEntries((Object.keys(BLOCS) as Bloc[]).map((b) => [b, v(`--bloc-${b}`) || BLOCS[b].couleur]));
+    return { fond: v('--cl-carte-fond'), trait: v('--cl-carte-trait'), selection: v('--cl-carte-selection'), blocs: blocs as Record<Bloc, string> };
   }
 
   private brancher(): void {
@@ -146,6 +181,10 @@ class CarteLegislatives {
         this.tableau();
       }),
     );
+    this.$('.cl-legende').addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-bloc]');
+      if (b) this.focaliser(this.focus === b.dataset.bloc ? '' : (b.dataset.bloc as Bloc));
+    });
     this.$('tbody').addEventListener('click', (e) => {
       const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-code]');
       if (!b) return;
@@ -177,7 +216,7 @@ class CarteLegislatives {
     const elu = c.elu;
     return `<p class="cl-bulle-dep">${echapper(c.dep)}</p>
       <p class="cl-bulle-circo">${echapper(c.circo.toLowerCase().includes('circonscription') ? c.circo : 'Circonscription unique')}</p>
-      ${elu ? `<p class="cl-bulle-elu"><span class="cl-pastille" style="background:${BLOCS[elu.bloc].couleur}"></span>${echapper(elu.nom)} <span>${echapper(elu.nuance)} · ${formatPct(elu.pct)}</span></p>` : ''}`;
+      ${elu ? `<p class="cl-bulle-elu"><span class="cl-pastille" style="background:var(--bloc-${elu.bloc})"></span>${echapper(elu.nom)} <span>${echapper(elu.nuance)} · ${formatPct(elu.pct)}</span></p>` : ''}`;
   }
 
   private selectionner(code: string, zoomer = false): void {
@@ -199,7 +238,7 @@ class CarteLegislatives {
             <span class="cl-nom">${echapper(x.nom)}${x.elu ? ' <strong>élu·e</strong>' : ''}</span>
             <span class="cl-nuance">${echapper(x.nuance)}</span>
             <span class="cl-pct">${formatPct(x.pct)}</span>
-            <span class="cl-barre-pct" aria-hidden="true"><span style="width:${((x.pct ?? 0) / max) * 100}%;background:${BLOCS[x.bloc].couleur}"></span></span>
+            <span class="cl-barre-pct" aria-hidden="true"><span style="width:${((x.pct ?? 0) / max) * 100}%;background:var(--bloc-${x.bloc})"></span></span>
           </li>`).join('')}
       </ol>
       <p class="cl-participation">Participation : ${formatPct(c.participation)} · ${formatNombre(c.inscrits)} inscrits</p>`;
@@ -258,8 +297,33 @@ class CarteLegislatives {
     const sieges = new Map<Bloc, number>();
     for (const c of this.liste) if (c.elu) sieges.set(c.elu.bloc, (sieges.get(c.elu.bloc) ?? 0) + 1);
     this.$('.cl-legende').innerHTML = (Object.keys(BLOCS) as Bloc[])
-      .map((b) => `<li><span class="cl-pastille" style="background:${BLOCS[b].couleur}"></span>${BLOCS[b].libelle} <strong>${sieges.get(b) ?? 0} sièges</strong></li>`)
+      .map((b) => `<li><button type="button" data-bloc="${b}" aria-pressed="false"><span class="cl-pastille" style="background:var(--bloc-${b})"></span>${BLOCS[b].libelle} <strong>${sieges.get(b) ?? 0} sièges</strong></button></li>`)
       .join('');
+  }
+
+  /** Hémicycle : un point par siège, de la gauche au RN. */
+  private dessinerHemicycle(): void {
+    const sieges: Partial<Record<Bloc, number>> = {};
+    for (const c of this.liste) if (c.elu) sieges[c.elu.bloc] = (sieges[c.elu.bloc] ?? 0) + 1;
+    const points = hemicycle(sieges);
+    const svg = this.$('.cl-hemicycle svg');
+    svg.insertAdjacentHTML('beforeend', points
+      .map((p, i) => `<circle cx="${p.x.toFixed(4)}" cy="${(1 - p.y).toFixed(4)}" r="0.021" data-bloc="${p.bloc}" style="--i:${i}"></circle>`)
+      .join(''));
+    this.$('.cl-hemicycle title').textContent = `Hémicycle des 577 sièges : ${(Object.keys(BLOCS) as Bloc[])
+      .map((b) => `${BLOCS[b].libelle}, ${sieges[b] ?? 0}`).join(' ; ')}`;
+  }
+
+  /** Met un bloc en valeur sur la carte et dans l'hémicycle ('' pour tout réafficher). */
+  private focaliser(bloc: Bloc | ''): void {
+    this.focus = bloc;
+    this.carte?.focaliser(bloc);
+    this.racine.querySelectorAll<HTMLButtonElement>('.cl-legende button').forEach((b) =>
+      b.setAttribute('aria-pressed', String(b.dataset.bloc === bloc)),
+    );
+    const hemi = this.$('.cl-hemicycle');
+    if (bloc) hemi.dataset.focus = bloc;
+    else delete hemi.dataset.focus;
   }
 
   private tableau(): void {
@@ -283,7 +347,7 @@ class CarteLegislatives {
       .map((c) => `<tr data-code="${c.code}"${c.code === this.selection ? ' class="selection"' : ''}>
         <th scope="row"><button type="button" data-code="${c.code}">${echapper(libelle(c))}</button></th>
         <td>${echapper(c.elu?.nom ?? 'n.c.')}</td>
-        <td><span class="cl-pastille" style="background:${BLOCS[c.elu?.bloc ?? 'autres'].couleur}"></span>${echapper(c.elu?.nuance ?? '')}</td>
+        <td><span class="cl-pastille" style="background:var(--bloc-${c.elu?.bloc ?? 'autres'})"></span>${echapper(c.elu?.nuance ?? '')}</td>
         <td>${formatPct(c.elu?.pct ?? null)}</td>
         <td>${formatPct(c.participation)}</td>
       </tr>`)

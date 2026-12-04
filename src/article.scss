@@ -43,3 +43,15 @@ a { color: #0b5c99; }
   border-top: 1px solid #e3e5e8; padding: 20px 16px; text-align: center; font-size: 14px; color: $gris;
   p { margin: 0; }
 }
+
+@media (prefers-color-scheme: dark) {
+  :root { color-scheme: dark; }
+  body { background: #0f1317; color: #e8eaed; }
+  a, .rubrique { color: #6cb4f0; }
+  .entete { border-bottom-color: #e8eaed; }
+  .logo { color: #e8eaed; }
+  .demo, .signature, .pied { color: #a4abb3; }
+  .chapo { color: #c3c8ce; }
+  .signature, .pied { border-color: #2e353d; }
+  .evitement:focus { background: #15191f; }
+}

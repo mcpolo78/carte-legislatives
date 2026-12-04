@@ -9,7 +9,7 @@ export interface Geometrie {
 
 export interface Entite {
   type: 'Feature';
-  properties: { code: string; bloc?: string };
+  properties: { code: string; bloc?: string; marge?: number };
   geometry: Geometrie;
 }
 

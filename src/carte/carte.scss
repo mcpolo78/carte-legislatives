@@ -1,27 +1,66 @@
 // Styles du widget, tous préfixés .cl pour ne pas déborder sur la page hôte.
-$encre: #1a1d21;
-$gris: #5c636b;
-$filet: #d5d9de;
-$fond: #f3f5f7;
-$accent: #0b5c99;
-
+// Les couleurs sont des variables CSS : la carte MapLibre les relit pour suivre le thème.
 .cl {
+  --cl-encre: #1a1d21;
+  --cl-gris: #5c636b;
+  --cl-filet: #d5d9de;
+  --cl-bord: #b9bfc6;
+  --cl-fond: #fff;
+  --cl-fond-2: #f3f5f7;
+  --cl-piste: #dde1e5;
+  --cl-accent: #0b5c99;
+  --cl-accent-texte: #fff;
+  --cl-ligne-sel: #fff6dc;
+  --cl-carte-fond: #eef1f4;
+  --cl-carte-trait: #ffffff;
+  --cl-carte-selection: #111418;
+  --bloc-gauche: #c2185b;
+  --bloc-centre: #f0a500;
+  --bloc-droite: #3d7dd8;
+  --bloc-rn: #1b2a4e;
+  --bloc-autres: #9aa0a6;
+
   font-family: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
-  color: $encre;
+  color: var(--cl-encre);
   font-size: 15px;
   line-height: 1.5;
-  border: 1px solid $filet;
+  border: 1px solid var(--cl-filet);
   border-radius: 12px;
   padding: 20px;
   display: flex;
   flex-direction: column;
   gap: 16px;
-  background: #fff;
+  background: var(--cl-fond);
+  color-scheme: light;
 
   *, *::before, *::after { box-sizing: border-box; }
   button, input, select { font: inherit; color: inherit; }
-  :focus-visible { outline: 3px solid $accent; outline-offset: 2px; }
+  :focus-visible { outline: 3px solid var(--cl-accent); outline-offset: 2px; }
   [hidden] { display: none !important; }
+}
+
+@media (prefers-color-scheme: dark) {
+  .cl {
+    --cl-encre: #e8eaed;
+    --cl-gris: #a4abb3;
+    --cl-filet: #2e353d;
+    --cl-bord: #4a525b;
+    --cl-fond: #15191f;
+    --cl-fond-2: #1e242b;
+    --cl-piste: #333a42;
+    --cl-accent: #6cb4f0;
+    --cl-accent-texte: #0d1116;
+    --cl-ligne-sel: #3a3220;
+    --cl-carte-fond: #0e1216;
+    --cl-carte-trait: #15191f;
+    --cl-carte-selection: #ffffff;
+    --bloc-gauche: #e2457f;
+    --bloc-centre: #f5b82e;
+    --bloc-droite: #4f94ea;
+    --bloc-rn: #a7aed8;
+    --bloc-autres: #8d949b;
+    color-scheme: dark;
+  }
 }
 
 .cl-barre {
@@ -30,10 +69,10 @@ $accent: #0b5c99;
 .cl-titre { margin: 0; font-size: 18px; line-height: 1.3; }
 
 .cl-bascule {
-  display: inline-flex; border: 1px solid #b9bfc6; border-radius: 8px; overflow: hidden;
+  display: inline-flex; border: 1px solid var(--cl-bord); border-radius: 8px; overflow: hidden;
   button {
-    min-height: 44px; padding: 0 18px; border: 0; background: #fff; font-weight: 600; cursor: pointer;
-    &[aria-pressed='true'] { background: $encre; color: #fff; }
+    min-height: 44px; padding: 0 18px; border: 0; background: var(--cl-fond); font-weight: 600; cursor: pointer;
+    &[aria-pressed='true'] { background: var(--cl-encre); color: var(--cl-fond); }
   }
 }
 
@@ -43,95 +82,167 @@ $accent: #0b5c99;
 }
 .cl-champ {
   display: flex; gap: 8px; max-width: 460px;
-  input { flex: 1; min-width: 0; height: 44px; padding: 0 12px; border: 1px solid #b9bfc6; border-radius: 8px; }
-  button { height: 44px; padding: 0 16px; border: 0; border-radius: 8px; background: $accent; color: #fff; font-weight: 600; cursor: pointer; }
+  input { flex: 1; min-width: 0; height: 44px; padding: 0 12px; border: 1px solid var(--cl-bord); border-radius: 8px; background: var(--cl-fond); }
+  button { height: 44px; padding: 0 16px; border: 0; border-radius: 8px; background: var(--cl-accent); color: var(--cl-accent-texte); font-weight: 600; cursor: pointer; }
 }
 .cl-propositions {
   list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px;
-  button { min-height: 40px; padding: 0 12px; border: 1px solid #b9bfc6; border-radius: 20px; background: #fff; cursor: pointer; }
+  button { min-height: 40px; padding: 0 12px; border: 1px solid var(--cl-bord); border-radius: 20px; background: var(--cl-fond); cursor: pointer; }
 }
-.cl-message { margin: 0; font-size: 14px; color: $gris; &:empty { display: none; } }
+.cl-message { margin: 0; font-size: 14px; color: var(--cl-gris); &:empty { display: none; } }
 
 .cl-corps { display: flex; flex-wrap: wrap; gap: 20px; }
 .cl-colonne-carte { flex: 999 1 460px; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
 .cl-carte {
-  height: clamp(340px, 60vw, 560px); border-radius: 10px; overflow: hidden; background: #eef1f4; position: relative;
+  height: clamp(340px, 60vw, 560px); border-radius: 10px; overflow: hidden; background: var(--cl-carte-fond); position: relative;
 }
-.cl-chargement { margin: 0; position: absolute; inset: 0; display: grid; place-items: center; color: $gris; }
+.cl-carte-principale, .cl-encart-carte { position: absolute !important; inset: 0; width: 100%; height: 100%; }
+.cl-chargement { margin: 0; position: absolute; inset: 0; display: grid; place-items: center; color: var(--cl-gris); z-index: 1; }
 .cl-zone {
   font-size: 14px; display: flex; gap: 8px; align-items: center;
-  select { min-height: 40px; border: 1px solid #b9bfc6; border-radius: 8px; padding: 0 8px; background: #fff; }
+  select { min-height: 40px; border: 1px solid var(--cl-bord); border-radius: 8px; padding: 0 8px; background: var(--cl-fond); }
 }
 
+// Encart Île-de-France, en bas à gauche de la carte.
+.cl-encart {
+  position: absolute; left: 10px; bottom: 10px; z-index: 2;
+  width: 148px; height: 134px; border: 1px solid var(--cl-bord); border-radius: 8px; overflow: hidden;
+  background: var(--cl-carte-fond); box-shadow: 0 4px 14px rgb(0 0 0 / .15);
+  transition: opacity .25s, visibility .25s;
+  span {
+    position: absolute; top: 4px; left: 4px; z-index: 1; padding: 0 6px; border-radius: 4px;
+    font-size: 11px; font-weight: 600; color: var(--cl-encre); background: var(--cl-fond); pointer-events: none;
+  }
+  &.cl-encart-cache { opacity: 0; visibility: hidden; }
+  .maplibregl-canvas { cursor: pointer; }
+}
+@media (max-width: 560px) { .cl-encart { display: none; } }
+
+// Animation d'entrée : la carte se dévoile depuis le centre.
+.cl-revele .cl-carte-principale .maplibregl-canvas { animation: cl-reveler 1.1s cubic-bezier(.2, .7, .2, 1) both; }
+.cl-carte:not(.cl-revele) .cl-encart { visibility: hidden; }
+.cl-revele .cl-encart { animation: cl-apparaitre .5s .7s both; }
+@keyframes cl-reveler {
+  from { clip-path: circle(0% at 50% 55%); }
+  to { clip-path: circle(80% at 50% 55%); }
+}
+@keyframes cl-apparaitre { from { opacity: 0; transform: translateY(6px); } }
+
 .cl-fiche {
-  flex: 1 1 260px; background: $fond; border-radius: 10px; padding: 16px; align-self: flex-start;
+  flex: 1 1 260px; background: var(--cl-fond-2); border-radius: 10px; padding: 16px; align-self: flex-start;
   h3 { margin: 0 0 12px; font-family: 'Source Serif 4', Georgia, serif; font-size: 21px; line-height: 1.25; }
 }
-.cl-fiche-vide { margin: 0; color: $gris; }
-.cl-fiche-sur { margin: 0 0 4px; font-size: 13px; color: $gris; }
+.cl-fiche-vide { margin: 0; color: var(--cl-gris); }
+.cl-fiche-sur { margin: 0 0 4px; font-size: 13px; color: var(--cl-gris); }
 .cl-candidats {
   list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px;
   li { display: grid; grid-template-columns: 1fr auto auto; gap: 2px 10px; font-size: 14px; }
   .elu .cl-nom { font-weight: 600; }
-  strong { font-size: 12px; text-transform: uppercase; letter-spacing: .5px; color: $accent; }
+  strong { font-size: 12px; text-transform: uppercase; letter-spacing: .5px; color: var(--cl-accent); }
 }
-.cl-nuance { color: $gris; font-size: 13px; }
+.cl-nuance { color: var(--cl-gris); font-size: 13px; }
 .cl-pct { font-variant-numeric: tabular-nums; font-weight: 600; }
 .cl-barre-pct {
-  grid-column: 1 / -1; height: 6px; background: #dde1e5; border-radius: 3px; overflow: hidden;
+  grid-column: 1 / -1; height: 6px; background: var(--cl-piste); border-radius: 3px; overflow: hidden;
   span { display: block; height: 100%; }
 }
-.cl-participation { margin: 12px 0 0; font-size: 13px; color: $gris; }
+.cl-participation { margin: 12px 0 0; font-size: 13px; color: var(--cl-gris); }
 
+// Synthèse : hémicycle et légende cliquable.
+.cl-synthese { display: flex; flex-wrap: wrap; gap: 12px 28px; align-items: center; margin-top: 16px; }
+.cl-hemicycle {
+  flex: 0 1 300px; margin: 0; min-width: 220px;
+  svg { display: block; width: 100%; height: auto; overflow: visible; }
+  circle {
+    fill: var(--cl-piste); transition: opacity .2s; transform-box: fill-box; transform-origin: center;
+    // Les sièges apparaissent un à un, de gauche à droite.
+    animation: cl-siege .35s both; animation-delay: calc(var(--i) * 1.4ms);
+  }
+  @each $b in gauche, centre, droite, rn, autres {
+    circle[data-bloc='#{$b}'] { fill: var(--bloc-#{$b}); }
+    &[data-focus='#{$b}'] circle:not([data-bloc='#{$b}']) { opacity: .15; }
+  }
+  figcaption { text-align: center; font-size: 13px; color: var(--cl-gris); margin-top: 4px; }
+}
+@keyframes cl-siege { from { opacity: 0; transform: scale(.2); } }
+
+.cl-legende-bloc { flex: 1 1 320px; display: flex; flex-direction: column; gap: 10px; }
 .cl-legende {
-  list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 14px;
-  li { display: flex; gap: 8px; align-items: center; }
-  strong { font-variant-numeric: tabular-nums; }
+  list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; font-size: 14px;
+  button {
+    display: flex; gap: 2px; align-items: center; min-height: 40px; padding: 4px 12px 4px 10px;
+    border: 1px solid var(--cl-filet); border-radius: 20px; background: var(--cl-fond); cursor: pointer; text-align: left;
+    &:hover { border-color: var(--cl-bord); }
+    &[aria-pressed='true'] { border-color: var(--cl-encre); box-shadow: inset 0 0 0 1px var(--cl-encre); }
+  }
+  strong { font-variant-numeric: tabular-nums; margin-left: 4px; white-space: nowrap; }
+  &:has([aria-pressed='true']) button[aria-pressed='false'] { opacity: .55; }
+}
+.cl-legende-note {
+  margin: 0; font-size: 13px; color: var(--cl-gris); display: flex; gap: 8px; align-items: center;
+}
+.cl-degrade {
+  flex: none; width: 56px; height: 10px; border-radius: 3px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--bloc-gauche) 42%, var(--cl-carte-fond)), var(--bloc-gauche));
 }
 .cl-pastille { display: inline-block; flex: none; width: 14px; height: 14px; border-radius: 3px; margin-right: 6px; vertical-align: -2px; }
 
 .cl-filtre {
   display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 14px; max-width: 360px;
-  input { height: 44px; padding: 0 12px; border: 1px solid #b9bfc6; border-radius: 8px; font-weight: 400; }
+  input { height: 44px; padding: 0 12px; border: 1px solid var(--cl-bord); border-radius: 8px; font-weight: 400; background: var(--cl-fond); }
 }
-.cl-defile { overflow: auto; max-height: 560px; border: 1px solid $filet; border-radius: 8px; }
+.cl-defile { overflow: auto; max-height: 560px; border: 1px solid var(--cl-filet); border-radius: 8px; }
 .cl table {
   border-collapse: collapse; width: 100%; font-size: 14px;
-  caption { text-align: left; padding: 10px 12px; color: $gris; font-size: 13px; }
-  th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid #e3e5e8; white-space: nowrap; }
-  thead th { position: sticky; top: 0; background: #fff; z-index: 1; }
+  caption { text-align: left; padding: 10px 12px; color: var(--cl-gris); font-size: 13px; }
+  th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--cl-filet); white-space: nowrap; }
+  thead th { position: sticky; top: 0; background: var(--cl-fond); z-index: 1; }
   thead button { border: 0; background: none; font-weight: 700; cursor: pointer; padding: 4px 0; }
   th[aria-sort='ascending'] button::after { content: ' ▲'; }
   th[aria-sort='descending'] button::after { content: ' ▼'; }
   tbody th { font-weight: 400; }
-  tbody th button { border: 0; background: none; color: $accent; text-decoration: underline; cursor: pointer; padding: 4px 0; text-align: left; }
-  tr.selection { background: #fff6dc; }
+  tbody th button { border: 0; background: none; color: var(--cl-accent); text-decoration: underline; cursor: pointer; padding: 4px 0; text-align: left; }
+  tr.selection { background: var(--cl-ligne-sel); }
 }
 
-.cl-source { margin: 0; font-size: 12px; color: $gris; }
+.cl-source { margin: 0; font-size: 12px; color: var(--cl-gris); }
 
 @media (max-width: 520px) {
   .cl { padding: 14px; }
   .cl-titre { font-size: 17px; }
   .cl-bascule { width: 100%; button { flex: 1; } }
+  .cl-hemicycle { flex-basis: 100%; max-width: 320px; margin: 0 auto; }
 }
 
 // Infobulle au survol (popup MapLibre, ajoutée dans le conteneur de la carte).
 .cl-bulle {
   .maplibregl-popup-content {
     padding: 10px 12px; border-radius: 8px; box-shadow: 0 6px 20px rgb(0 0 0 / .18);
-    font: 13px/1.4 Inter, system-ui, sans-serif; color: $encre;
+    font: 13px/1.4 Inter, system-ui, sans-serif; color: var(--cl-encre); background: var(--cl-fond);
   }
   .maplibregl-popup-tip { display: none; }
   p { margin: 0; }
 }
-.cl-bulle-dep { font-size: 12px; color: $gris; text-transform: uppercase; letter-spacing: .4px; }
+.cl-bulle-dep { font-size: 12px; color: var(--cl-gris); text-transform: uppercase; letter-spacing: .4px; }
 .cl-bulle-circo { font-weight: 700; margin-bottom: 4px !important; }
-.cl-bulle-elu span:last-child { color: $gris; white-space: nowrap; }
+.cl-bulle-elu span:last-child { color: var(--cl-gris); white-space: nowrap; }
+
+// Contrôles MapLibre en mode sombre.
+@media (prefers-color-scheme: dark) {
+  .cl .maplibregl-ctrl-group { background: var(--cl-fond-2); box-shadow: 0 0 0 1px var(--cl-bord); }
+  .cl .maplibregl-ctrl-group button + button { border-top-color: var(--cl-bord); }
+  .cl .maplibregl-ctrl button .maplibregl-ctrl-icon { filter: invert(1); }
+  .cl .maplibregl-ctrl.maplibregl-ctrl-attrib, .cl .maplibregl-ctrl-attrib.maplibregl-compact { background: rgb(21 25 31 / .85); color: var(--cl-gris); a { color: var(--cl-gris); } }
+  .cl .maplibregl-ctrl-attrib-button { filter: invert(1); }
+}
 
 // Plein écran : le widget entier occupe l'écran, la carte prend la hauteur disponible.
 .cl:fullscreen {
   border-radius: 0; border: 0; overflow: auto;
   .cl-carte { height: calc(100vh - 230px); min-height: 360px; }
   .cl-defile { max-height: calc(100vh - 260px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cl *, .cl *::before, .cl *::after { animation: none !important; transition: none !important; }
 }
